@@ -1,0 +1,32 @@
+Phân tích logic
+
+Nguyên nhân tài khoản user (không có quyền ADMIN) vẫn truy cập được /admin/orders
+là do cấu hình hiện tại chỉ kiểm tra đã đăng nhập hay chưa,
+chứ không kiểm tra vai trò (role).
+
+Cấu hình hiện tại:
+.authorizeHttpRequests(authorize -> authorize
+    .requestMatchers("/").permitAll()
+    .anyRequest().authenticated()
+)
+
+Ý nghĩa:
+requestMatchers("/") -> cho phép mọi người truy cập trang chủ.
+anyRequest().authenticated() -> tất cả các request còn lại chỉ cần đăng nhập thành công là được phép truy cập.
+
+Khi người dùng truy cập:
+/ :	Không cần đăng nhập
+/public/products : Cần đăng nhập
+/user/profile: Cần đăng nhập
+/admin/orders: Cần đăng nhập
+
+Do không có quy tắc:
+.requestMatchers("/admin/**").hasRole("ADMIN")
+=> Spring Security không kiểm tra người dùng có role ADMIN hay không.
+
+
+Nguyên nhân gốc rễ
+Hệ thống chỉ thực hiện Authentication (xác thực - là ai)
+nhưng chưa thực hiện Authorization (phân quyền - được phép làm gì)
+
+Hiện tại chỉ kiểm tra Authentication nên mọi tài khoản đăng nhập đều có quyền như nhau.
